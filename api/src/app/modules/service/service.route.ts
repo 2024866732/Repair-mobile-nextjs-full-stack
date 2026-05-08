@@ -6,6 +6,14 @@ import { AuthUser } from '../../../enums/user';
 
 const router = express.Router();
 
+router.get('/slots/available', ServicesController.getAvailableSlots);
+router.post('/booking', ServicesController.createBooking);
+router.get('/booking/:id/status', ServicesController.getBookingStatus);
+
+router.get('/admin/dashboard', auth(AuthUser.ADMIN, AuthUser.SUPER_ADMIN), ServicesController.getDashboardStats);
+router.patch('/booking/:id/status', auth(AuthUser.ADMIN, AuthUser.SUPER_ADMIN, AuthUser.TECHNICIAN), ServicesController.updateBookingStatus);
+router.patch('/booking/:id/assign', auth(AuthUser.ADMIN, AuthUser.SUPER_ADMIN), ServicesController.assignTechnician);
+
 router.get('/:id', ServicesController.getSingleService);
 router.post('/create-service',
     auth(AuthUser.ADMIN, AuthUser.CUSTOMER, AuthUser.SUPER_ADMIN),

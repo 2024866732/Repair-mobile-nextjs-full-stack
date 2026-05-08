@@ -58,10 +58,79 @@ const deleteService = catchAsync(async (req: Request, res: Response) => {
 })
 
 
+const createBooking = catchAsync(async (req: Request, res: Response) => {
+    const result = await ServicesService.createBooking(req.body, req.user?.id);
+    sendResponse<Service>(res, {
+        statusCode: httpStatus.CREATED,
+        message: "Booking Created Successfully!",
+        success: true,
+        data: result
+    })
+})
+
+const getBookingStatus = catchAsync(async (req: Request, res: Response) => {
+    const result = await ServicesService.getBookingStatus(req.params.id);
+    sendResponse<Service>(res, {
+        statusCode: httpStatus.OK,
+        message: "Booking Status Retrieved Successfully",
+        success: true,
+        data: result
+    })
+})
+
+const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
+    const { status, note, technicianId } = req.body;
+    const result = await ServicesService.updateBookingStatus(req.params.id, status, note, technicianId);
+    sendResponse<Service>(res, {
+        statusCode: httpStatus.OK,
+        message: "Booking Status Updated Successfully",
+        success: true,
+        data: result
+    })
+})
+
+const getAvailableSlots = catchAsync(async (req: Request, res: Response) => {
+    const date = req.query.date as string;
+    const result = await ServicesService.getAvailableSlots(date);
+    sendResponse<string[]>(res, {
+        statusCode: httpStatus.OK,
+        message: "Available slots retrieved",
+        success: true,
+        data: result
+    })
+})
+
+const getDashboardStats = catchAsync(async (req: Request, res: Response) => {
+    const result = await ServicesService.getDashboardStats();
+    sendResponse(res, {
+        statusCode: httpStatus.OK,
+        message: "Dashboard stats retrieved",
+        success: true,
+        data: result
+    })
+})
+
+const assignTechnician = catchAsync(async (req: Request, res: Response) => {
+    const { technicianId } = req.body;
+    const result = await ServicesService.assignTechnician(req.params.id, technicianId);
+    sendResponse<Service>(res, {
+        statusCode: httpStatus.OK,
+        message: "Technician assigned successfully",
+        success: true,
+        data: result
+    })
+})
+
 export const ServicesController = {
     CreateService,
+    createBooking,
     deleteService,
     updateService,
     getSingleService,
-    getAllServices
+    getAllServices,
+    getBookingStatus,
+    updateBookingStatus,
+    getAvailableSlots,
+    getDashboardStats,
+    assignTechnician
 }
