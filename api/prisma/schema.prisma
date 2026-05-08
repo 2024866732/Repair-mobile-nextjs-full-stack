@@ -14,46 +14,72 @@ model User {
   password            String
   role                UserRole?             @default(customer)
   address             String?
+  phone               String?
   profileImg          String?
   createdAt           DateTime              @default(now())
   updatedAt           DateTime              @updatedAt
   reviews             Reviews[]
   blogs               Blogs[]
-  service             Service[]
+  services            Service[]
+  assignedBookings    Service[]             @relation("TechnicianAssignments")
 
   @@map("users")
 }
 
 model Service {
-  id               String   @id @default(uuid())
-  appointment_date DateTime
+  id               String        @id @default(uuid())
   userId           String
-  user             User     @relation(fields: [userId], references: [id])
-  deviceType       String
-  issueDescription String
-  technician                String?
-  estimated_completion_time DateTime?
-  pickup_date               DateTime?
-  status                    ServiceStatus @default(scheduled)
-  isPaid                    Boolean?      @default(false)
-  isReady                   Boolean       @default(false)
-  isFixed                   Boolean       @default(false)
-  deviceIssue               String?
-  img                       String?
+  user             User          @relation(fields: [userId], references: [id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  order     Order[]
+  brand            String
+  model            String
+  issue            String
+  appointment_date DateTime
+  timeSlot         String
+
+  technicianId     String?
+  technician       User?         @relation("TechnicianAssignments", fields: [technicianId], references: [id])
+
+  deviceIssue      String?
+  diagnosisNotes  String?
+  repairNotes     String?
+  estimated_completion_time DateTime?
+  pickup_date     DateTime?
+
+  status           ServiceStatus @default(PENDING)
+  statusHistory    StatusHistory[]
+
+  isPaid           Boolean?      @default(false)
+  isReady          Boolean       @default(false)
+  isFixed          Boolean       @default(false)
+  img              String?
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  order            Order?
 
   @@map("services")
+}
+
+model StatusHistory {
+  id         String        @id @default(uuid())
+  serviceId  String
+  service    Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  status     ServiceStatus
+  note       String?
+  changedAt  DateTime      @default(now())
+
+  @@map("status_history")
 }
 
 model Reviews {
   id          String @id @default(uuid())
   title       String
   description String
-  userId String
-  user   User   @relation(fields: [userId], references: [id])
+  userId      String
+  user        User   @relation(fields: [userId], references: [id])
+  rating      Int?   @default(5)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -84,7 +110,7 @@ model Order {
   tax             Int?
   oversarbation   String?
   invoiceNumber   String?
-  serviceId       String
+  serviceId       String   @unique
   isPaid          Boolean  @default(false)
   service         Service  @relation(fields: [serviceId], references: [id])
   createdAt       DateTime @default(now())
@@ -93,21 +119,45 @@ model Order {
   @@map("orders")
 }
 
+model InventoryItem {
+  id        String   @id @default(uuid())
+  name      String
+  sku       String   @unique
+  quantity  Int      @default(0)
+  minLevel  Int      @default(5)
+  price     Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("inventory_items")
+}
+
+model FAQ {
+  id        String   @id @default(uuid())
+  question  String
+  answer    String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faqs")
+}
+
 enum UserRole {
   admin
   customer
   super_admin
+  technician
 }
 
 enum ServiceStatus {
-  in_progress
-  awaiting_parts
-  on_hold
-  ready_for_pickup
-  completed
-  fixed
-  scheduled
-  payment_pending
-  dispatched
-  assignToTechnican
+  PENDING
+  CONFIRMED
+  DIAGNOSING
+  IN_PROGRESS
+  WAITING_FOR_PARTS
+  READY_FOR_PICKUP
+  COMPLETED
+  CANCELLED
 }
