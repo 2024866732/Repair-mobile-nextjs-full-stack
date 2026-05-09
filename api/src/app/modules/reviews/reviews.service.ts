@@ -1,4 +1,4 @@
-import { Reviews, UserRole } from "@prisma/client";
+import { Reviews } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import { UserInstance } from "../../../constant";
 import { IBlogFilters } from "../blog/blog.interface";
@@ -74,7 +74,7 @@ const getAllReviews = async (
 
 const getMyReviews = async (user: any): Promise<Reviews[] | null> => {
     const { id } = user;
-    if (user.role === UserRole.customer) {
+    if (user.role === 'customer') {
         const result = await prisma.reviews.findMany({
             where: {
                 userId: id

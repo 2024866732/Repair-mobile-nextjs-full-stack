@@ -1,5 +1,5 @@
 import prisma from '../../../shared/prisma';
-import { User, UserRole } from '@prisma/client';
+import { User } from '@prisma/client';
 import ApiError from '../../errors/apiError';
 import httpStatus from 'http-status';
 
@@ -13,7 +13,7 @@ const UserInstance = {
 
 const getAllTechnicians = async (): Promise<Partial<User>[]> => {
   return prisma.user.findMany({
-    where: { role: UserRole.technician },
+    where: { role: 'technician' },
     select: UserInstance,
     orderBy: { name: 'asc' }
   });
@@ -21,14 +21,14 @@ const getAllTechnicians = async (): Promise<Partial<User>[]> => {
 
 const getTechnicianById = async (id: string): Promise<Partial<User> | null> => {
   return prisma.user.findFirst({
-    where: { id, role: UserRole.technician },
+    where: { id, role: 'technician' },
     select: UserInstance
   });
 };
 
 const getTechnicianWorkload = async (id: string) => {
   const tech = await prisma.user.findFirst({
-    where: { id, role: UserRole.technician }
+    where: { id, role: 'technician' }
   });
   if (!tech) throw new ApiError(httpStatus.NOT_FOUND, 'Technician not found');
 

@@ -1,5 +1,5 @@
 import { IPaginationOtpions } from './../../../interfaces/pagination';
-import { User, UserRole } from "@prisma/client";
+import { User } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import { ICloudinaryResponse, IUpload } from "../../../interfaces/file";
 import { Request } from "express";
@@ -112,7 +112,7 @@ const updateUser = async (req: Request): Promise<IUser | null> => {
 const getAdminUsers = async (): Promise<IUser[] | null> => {
     const result = await prisma.user.findMany({
         where: {
-            role: UserRole.admin || UserRole.super_admin
+            role: { in: ['admin', 'super_admin'] }
         }
     })
     return result

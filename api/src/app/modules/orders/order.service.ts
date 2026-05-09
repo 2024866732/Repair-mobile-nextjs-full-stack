@@ -1,4 +1,4 @@
-import { Order, ServiceStatus, UserRole } from "@prisma/client";
+import { Order } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 
 const generateOrder = async (payload: Order): Promise<any> => {
@@ -25,7 +25,7 @@ const generateOrder = async (payload: Order): Promise<any> => {
 }
 
 const orders = async (user: any): Promise<Order[] | null> => {
-    if (user.role === UserRole.customer) {
+    if (user.role === 'customer') {
         const result = await prisma.order.findMany({
             where: {
                 service: {
